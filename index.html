@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nica Joy Dice Roll</title>
+<style>
+html, body {
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial, sans-serif;
+  background: radial-gradient(circle at top, #0a0a2a, #000);
+  color:white;
+  text-align:center;
+  overflow:hidden;
+}
+
+#stars {
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:black;
+  z-index:-1;
+}
+
+/* ONE ROLL ONLY */
+#oneRoll {
+  font-size:5vw;
+  font-weight:bold;
+  margin-bottom:4vh;
+  color:#ffd700;
+  text-shadow:0 0 5px #fff;
+}
+
+/* dice display */
+#dice {
+  width:60vw;
+  max-width:300px;
+  height:60vw;
+  max-height:300px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:8vw;
+  border-radius:25px;
+  background: rgba(255,255,255,0.1);
+  box-shadow: 0 0 15px #fff;
+  margin-bottom:3vh;
+  color:white;
+  text-shadow: 0 0 10px #fff;
+}
+
+/* button */
+button {
+  padding:3vh 6vw;
+  font-size:5vw;
+  border:none;
+  border-radius:25px;
+  background:white;
+  color:black;
+}
+
+button:active {
+  transform:scale(0.95);
+}
+
+#message {
+  margin-top:3vh;
+  font-size:4vw;
+  color:#ffd700;
+  min-height:5vw;
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<h2 style="font-size:6vw;">✨ Nica Joy Dice Roll ✨</h2>
+<div id="oneRoll">ONE ROLL ONLY</div>
+<div id="dice">🎲</div>
+<button id="rollBtn">ROLL</button>
+<p id="message"></p>
+
+<script>
+// animated stars
+const starsDiv = document.getElementById("stars");
+const stars = [];
+const STAR_COUNT = 80;
+for(let i=0;i<STAR_COUNT;i++){
+  const star = document.createElement("div");
+  star.style.position="absolute";
+  const size = Math.random()*2 + 1;
+  star.style.width = star.style.height = size + "px";
+  star.style.background="white";
+  star.style.borderRadius="50%";
+  star.style.top = Math.random()*window.innerHeight + "px";
+  star.style.left = Math.random()*window.innerWidth + "px";
+  starsDiv.appendChild(star);
+  stars.push({el:star,y:parseFloat(star.style.top),speed:Math.random()*0.3+0.1});
+}
+function animateStars(){
+  for(const s of stars){
+    s.y += s.speed;
+    if(s.y > window.innerHeight) s.y = 0;
+    s.el.style.top = s.y + "px";
+  }
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+// dice logic
+const options = [
+  {text:"Yes", color:"#ffd700"},
+  {text:"No", color:"#ffffff"},
+  {text:"Maybe", color:"#ff69b4"}
+];
+
+const positiveMessages = [
+  "💛 You are stronger than you think.",
+  "🌟 Keep going, brighter days are ahead.",
+  "✨ You matter more than you realize.",
+  "💫 One step at a time, you’ll get there."
+];
+
+let rolled = false;
+
+const diceDiv = document.getElementById("dice");
+const messageDiv = document.getElementById("message");
+document.getElementById("rollBtn").addEventListener("click", ()=>{
+  if(rolled) return;
+  rolled = true;
+
+  let rollCount = 0;
+  const rollInterval = setInterval(()=>{
+    const temp = options[Math.floor(Math.random()*options.length)];
+    diceDiv.textContent = temp.text;
+    diceDiv.style.color = temp.color;
+    rollCount++;
+    if(rollCount > 10){
+      clearInterval(rollInterval);
+
+      const result = options[Math.floor(Math.random()*options.length)];
+      diceDiv.textContent = result.text;
+      diceDiv.style.color = result.color;
+
+      if(result.text==="Yes"){
+        const msgIndex = Math.floor(Math.random()*positiveMessages.length);
+        messageDiv.textContent = positiveMessages[msgIndex];
+      }
+    }
+  },100);
+});
+</script>
+</body>
+</html>
